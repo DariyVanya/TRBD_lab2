@@ -1,0 +1,15 @@
+# Результати роботи додатку (створюються автоматично)
+/output/
+/media/
+/db/
+/archive/
+/logs/
+/config/yaml_config/products/
+
+# Тимчасові файли тестів
+/tests/tmp/
+
+# Залежності
+Gemfile.lock
+/vendor/
+.bundle/

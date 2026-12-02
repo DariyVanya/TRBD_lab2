@@ -1,0 +1,8 @@
+run_config:
+  # 1 - виконати дію, 0 - пропустити (ключі відповідають Configurator.available_methods)
+  run_website_parser: 1
+  run_save_to_csv: 1
+  run_save_to_json: 1
+  run_save_to_yaml: 1
+  run_save_to_sqlite: 1
+  run_save_to_mongodb: <%= ENV.fetch('RUN_SAVE_TO_MONGODB', '0') %>

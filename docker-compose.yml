@@ -1,0 +1,72 @@
+# Повне оточення лабораторної: додаток + MongoDB + Redis (Sidekiq) + Mailpit (тестова пошта)
+#   docker compose up --build app           - зібрати дані з сайту і зберегти всюди
+#   docker compose run --rm app rake test   - запустити тести (MongoDB-тести теж виконаються)
+#   http://localhost:8025                   - лист з ZIP-архівом у веб-інтерфейсі Mailpit
+
+x-app-env: &app-env
+  MONGODB_URI: mongodb://mongo:27017
+  RUN_SAVE_TO_MONGODB: "1"
+  REDIS_URL: redis://redis:6379/0
+  ARCHIVE_SENDER_ENABLED: "true"
+  ARCHIVE_TO: teacher@example.com
+  SMTP_ADDRESS: mailpit
+  SMTP_PORT: "1025"
+  SMTP_USER: ""
+  SMTP_STARTTLS: "false"
+
+services:
+  app:
+    build: .
+    image: tech-parser-lab
+    environment: *app-env
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    volumes:
+      # результати роботи зʼявляються в папках проєкту на хості
+      - ./output:/app/output
+      - ./media:/app/media
+      - ./db:/app/db
+      - ./archive:/app/archive
+      - ./logs:/app/logs
+      - ./config/yaml_config/products:/app/config/yaml_config/products
+
+  # Sidekiq-воркер: виконує ArchiveSender (відправка архіву через Pony)
+  worker:
+    image: tech-parser-lab
+    build: .
+    command: ["bundle", "exec", "sidekiq", "-r", "./sidekiq_boot.rb", "-q", "archives"]
+    environment: *app-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    volumes:
+      - ./archive:/app/archive
+      - ./logs:/app/logs
+
+  mongo:
+    image: mongo:7
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"

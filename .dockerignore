@@ -1,0 +1,10 @@
+.git
+archive
+db
+logs
+media
+output
+tests/tmp
+config/yaml_config/products
+Gemfile.lock
+*.md

@@ -1,0 +1,39 @@
+web_scraping:
+  # URL початкової сторінки для збору даних (тестовий магазин техніки)
+  start_page: https://webscraper.io/test-sites/e-commerce/static
+
+  # Категорії техніки, які збираємо (name - назва категорії, path - шлях від сайту)
+  categories:
+    - name: Смартфони
+      path: /test-sites/e-commerce/static/phones/touch
+    - name: Планшети
+      path: /test-sites/e-commerce/static/computers/tablets
+    - name: Ноутбуки
+      path: /test-sites/e-commerce/static/computers/laptops
+
+  # CSS селектор посилань на сторінки продуктів (на сторінці категорії)
+  product_link_selector: ".thumbnail a.title"
+
+  # CSS селектор посилання на наступну сторінку пагінації
+  next_page_selector: "a.page-link.next"
+
+  # CSS селектор для отримання назв продуктів
+  product_name_selector: ".caption .title"
+
+  # CSS селектор для отримання цін продуктів
+  product_price_selector: ".caption .price span"
+
+  # CSS селектор для отримання опису продуктів
+  product_description_selector: ".caption .description"
+
+  # CSS селектор для отримання зображень продуктів
+  product_image_selector: "img.image"
+
+  # Кількість потоків для паралельного парсингу сторінок продуктів
+  threads_count: 8
+
+  # Обмеження кількості сторінок пагінації на одну категорію
+  max_pages_per_category: 25
+
+  # Таймаут HTTP-запиту, секунд
+  request_timeout: 15

@@ -1,0 +1,17 @@
+archive_sender:
+  # Чи відправляти архів поштою у фоні (Sidekiq + Pony). Потрібен запущений Redis.
+  enabled: <%= ENV.fetch('ARCHIVE_SENDER_ENABLED', 'false') %>
+  # Адреса Redis для Sidekiq
+  redis_url: <%= ENV.fetch('REDIS_URL', 'redis://localhost:6379/0') %>
+  # Кому і від кого відправляти лист
+  to: "<%= ENV.fetch('ARCHIVE_TO', 'recipient@example.com') %>"
+  from: "parser@example.com"
+  subject: "Результати парсингу техніки"
+  # Параметри SMTP (пароль береться зі змінної середовища SMTP_PASSWORD).
+  # Порожній user_name = відправка без авторизації (напр. тестовий Mailpit у docker compose)
+  smtp:
+    address: <%= ENV.fetch('SMTP_ADDRESS', 'smtp.gmail.com') %>
+    port: <%= ENV.fetch('SMTP_PORT', '587') %>
+    user_name: "<%= ENV.fetch('SMTP_USER', 'parser@example.com') %>"
+    authentication: plain
+    enable_starttls_auto: <%= ENV.fetch('SMTP_STARTTLS', 'true') %>
